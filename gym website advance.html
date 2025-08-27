@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM Elite Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #2a5298);
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .hero {
+            background: url('https://images.unsplash.com/photo-1534438327276-14e5300c7041?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            height: 80vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dashboard-bg {
+            background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            background-blend-mode: overlay;
+            background-color: rgba(26, 42, 108, 0.7);
+        }
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes particle {
+            0% { transform: scale(0) translate(0, 0); opacity: 0.6; }
+            100% { transform: scale(1.5) translate(70px, -70px); opacity: 0; }
+        }
+        .slide-in {
+            animation: slideIn 0.7s ease-out;
+        }
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            animation: particle 2.5s ease-out infinite;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s ease;
+        }
+        .nav-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .equipment-bg {
+            background: url('https://images.unsplash.com/photo-1581009146145-b5ef066f6c5a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            background-blend-mode: overlay;
+            background-color: rgba(26, 42, 108, 0.6);
+        }
+        .drag-over {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px dashed #ffd700;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            display: inline-block;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+        .widget {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #ffd700;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <nav class="nav-sticky p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Gym Logo" class="w-12 h-12 mr-3 rounded-full">
+                <h1 class="text-3xl font-bold text-yellow-300">GYM Elite</h1>
+            </div>
+            <div id="nav-role" class="text-white flex items-center">
+                Role: <span id="current-role" class="ml-3 text-lg font-semibold">Admin</span>
+                <select id="role-switch" class="ml-5 p-2 bg-gray-800 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <option value="admin">Admin</option>
+                    <option value="member">Member</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero parallax">
+        <div class="hero-overlay">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 drop-shadow-lg">Unleash Your Potential</h1>
+                <p class="text-xl md:text-2xl mb-8 text-gray-100">Master your gym with cutting-edge tools and inspiration!</p>
+                <button id="start-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-lg text-lg hover:from-green-600 hover:to-emerald-700 pulse">Start Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="container mx-auto py-12 px-4">
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" class="dashboard-bg p-8 rounded-xl shadow-2xl slide-in">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-extrabold text-green-400">Admin Control Hub</h2>
+                <button id="logout-btn" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition duration-300">Logout</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="card-hover equipment-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-300">Add Member</h3>
+                    <div class="flex items-center mb-4">
+                        <span class="avatar mr-4" style="background-color: #ff6b6b;"></span>
+                        <input id="member-name" type="text" placeholder="Name" class="w-full p-3 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    </div>
+                    <input id="member-email" type="email" placeholder="Email" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="add-member-btn" class="w-full bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition duration-300">Add Member</button>
+                </div>
+                <div class="card-hover dashboard-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Create Bill</h3>
+                    <input id="bill-member-id" type="text" placeholder="Member ID" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <input id="bill-amount" type="number" placeholder="Amount" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="create-bill-btn" class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition duration-300">Create Bill</button>
+                </div>
+                <div class="card-hover equipment-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-300">Assign Package</h3>
+                    <input id="package-member-id" type="text" placeholder="Member ID" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <input id="package-name" type="text" placeholder="Package Name" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="assign-package-btn" class="w-full bg-purple-500 text-white p-3 rounded-lg hover:bg-purple-600 transition duration-300">Assign Package</button>
+                </div>
+                <div class="card-hover dashboard-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-yellow-300">Send Notification</h3>
+                    <input id="notification-message" type="text" placeholder="Message" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="send-notification-btn" class="w-full bg-yellow-500 text-white p-3 rounded-lg hover:bg-yellow-600 transition duration-300">Send Notification</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card-hover equipment-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-300">Members List</h3>
+                    <div id="members-list" class="max-h-48 overflow-y-auto"></div>
+                </div>
+                <div class="card-hover dashboard-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Workout Calendar</h3>
+                    <div id="calendar" class="grid grid-cols-7 gap-2 text-center"></div>
+                    <button id="add-calendar-event-btn" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-300">Add Event</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="widget">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Admin Tasks</h3>
+                    <ul id="tasks-list" class="list-disc pl-5 mb-4 text-gray-200 drag-over" draggable="true"></ul>
+                </div>
+                <div class="widget">
+                    <h3 class="text-2xl font-semibold mb-4 text-yellow-300">Motivational Quote</h3>
+                    <p id="motivation-quote" class="text-gray-200 italic">"The only limit is the one you set yourself."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Dashboard -->
+        <div id="member-dashboard" class="dashboard-bg p-8 rounded-xl shadow-2xl slide-in hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-extrabold text-green-400">Member Fitness Hub</h2>
+                <button id="member-logout-btn" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition duration-300">Logout</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card-hover equipment-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Your Bills</h3>
+                    <div id="member-bills" class="max-h-48 overflow-y-auto"></div>
+                </div>
+                <div class="card-hover dashboard-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-yellow-300">Notifications</h3>
+                    <div id="member-notifications" class="max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card-hover equipment-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Progress Tracker</h3>
+                    <input id="progress-note" type="text" placeholder="e.g., Lifted 120kg" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="add-progress-btn" class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition duration-300">Add Progress</button>
+                    <div id="progress-list" class="mt-4 max-h-40 overflow-y-auto"></div>
+                </div>
+                <div class="card-hover dashboard-bg p-6 rounded-lg transition-all duration-400">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-300">Fitness Challenge</h3>
+                    <p id="challenge-goal" class="text-gray-200">Complete 150 push-ups this month!</p>
+                    <input id="challenge-progress" type="number" placeholder="Progress" class="w-full p-3 mb-4 border rounded-lg bg-gray-900 text-white placeholder-gray-400">
+                    <button id="update-challenge-btn" class="w-full bg-purple-500 text-white p-3 rounded-lg hover:bg-purple-600 transition duration-300">Update Progress</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="widget">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-300">Member Tasks</h3>
+                    <ul id="member-tasks-list" class="list-disc pl-5 mb-4 text-gray-200 drag-over" draggable="true"></ul>
+                </div>
+                <div class="widget">
+                    <h3 class="text-2xl font-semibold mb-4 text-yellow-300">Gym Schedule</h3>
+                    <div id="gym-schedule" class="text-gray-200">
+                        <p>Mon: Cardio (6-8 PM)</p>
+                        <p>Wed: Strength (6-8 PM)</p>
+                        <p>Fri: Yoga (6-8 PM)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Member Profile -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50">
+        <div class="bg-white/95 p-6 rounded-xl w-11/12 md:w-1/3 text-black shadow-2xl">
+            <h3 class="text-2xl font-bold mb-4">Member Profile</h3>
+            <div id="profile-details" class="mb-6"></div>
+            <button id="close-profile-btn" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300">Close</button>
+        </div>
+    </div>
+
+    <!-- Modal for Calendar Event -->
+    <div id="calendar-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50">
+        <div class="bg-white/95 p-6 rounded-xl w-11/12 md:w-1/3 text-black shadow-2xl">
+            <h3 class="text-2xl font-bold mb-4">Add Calendar Event</h3>
+            <input id="event-date" type="date" class="w-full p-3 mb-4 border rounded-lg bg-white">
+            <input id="event-description" type="text" placeholder="Event Description" class="w-full p-3 mb-4 border rounded-lg bg-white">
+            <button id="save-event-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-300">Save</button>
+            <button id="close-calendar-btn" class="mt-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Utility Functions
+        const generateId = () => Math.random().toString(36).substr(2, 9);
+
+        // Logging Setup
+        const logger = {
+            log: (message) => console.log(`[${new Date().toISOString()}] ${message}`),
+            error: (message) => console.error(`[${new Date().toISOString()}] ERROR: ${message}`)
+        };
+
+        // Database Simulation (localStorage)
+        const db = {
+            get: (key) => JSON.parse(localStorage.getItem(key)) || [],
+            set: (key, data) => localStorage.setItem(key, JSON.stringify(data)),
+            add: (key, item) => {
+                const data = db.get(key);
+                data.push(item);
+                db.set(key, data);
+            },
+            update: (key, id, updatedItem) => {
+                const data = db.get(key);
+                const index = data.findIndex(item => item.id === id);
+                if (index !== -1) {
+                    data[index] = { ...data[index], ...updatedItem };
+                    db.set(key, data);
+                }
+            },
+            delete: (key, id) => {
+                const data = db.get(key);
+                db.set(key, data.filter(item => item.id !== id));
+            }
+        };
+
+        // Authentication Module
+        const authModule = {
+            currentUser: { username: "default", role: "admin", id: "default1" },
+            setRole: (role) => {
+                if (role === "admin" || role === "member") {
+                    authModule.currentUser.role = role;
+                    document.getElementById("current-role").textContent = role;
+                    logger.log(`Role set to ${role}`);
+                    return true;
+                }
+                logger.error(`Invalid role: ${role}`);
+                return false;
+            },
+            logout: () => {
+                logger.log("User logged out");
+                authModule.currentUser = { username: "default", role: "admin", id: "default1" };
+                document.getElementById("current-role").textContent = "Admin";
+                uiModule.showSection("admin-dashboard");
+                return true;
+            }
+        };
+
+        // Member Management Module
+        const memberModule = {
+            addMember: (name, email) => {
+                try {
+                    if (!name || !email) throw new Error("Name and email are required");
+                    const id = generateId();
+                    db.add("members", { id, name, email, status: "active", createdAt: new Date() });
+                    logger.log(`Member added: ${name} (${email})`);
+                    return id;
+                } catch (error) {
+                    logger.error(`Add member failed: ${error.message}`);
+                    alert(`Add member failed: ${error.message}`);
+                }
+            },
+            getMembers: () => db.get("members"),
+            updateMember: (id, data) => {
+                try {
+                    if (!data.name && !data.status) throw new Error("Name or status required");
+                    db.update("members", id, data);
+                    logger.log(`Member ${id} updated`);
+                } catch (error) {
+                    logger.error(`Update member failed: ${error.message}`);
+                }
+            },
+            deleteMember: (id) => {
+                try {
+                    db.delete("members", id);
+                    logger.log(`Member ${id} deleted`);
+                } catch (error) {
+                    logger.error(`Delete member failed: ${error.message}`);
+                }
+            }
+        };
+
+        // Billing Module
+        const billingModule = {
+            createBill: (memberId, amount) => {
+                try {
+                    if (!memberId || !amount || amount <= 0) throw new Error("Valid member ID and amount are required");
+                    const id = generateId();
+                    db.add("bills", { id, memberId, amount, createdAt: new Date(), status: "pending" });
+                    logger.log(`Bill created for member ${memberId}: ${amount}`);
+                    return id;
+                } catch (error) {
+                    logger.error(`Create bill failed: ${error.message}`);
+                    alert(`Create bill failed: ${error.message}`);
+                }
+            },
+            getBills: (memberId) => db.get("bills").filter(bill => bill.memberId === memberId)
+        };
+
+        // Notification Module
+        const notificationModule = {
+            sendNotification: (message) => {
+                try {
+                    if (!message) throw new Error("Notification message is required");
+                    const id = generateId();
+                    db.add("notifications", { id, message, createdAt: new Date() });
+                    logger.log(`Notification sent: ${message}`);
+                } catch (error) {
+                    logger.error(`Send notification failed: ${error.message}`);
+                    alert(`Send notification failed: ${error.message}`);
+                }
+            },
+            getNotifications: () => db.get("notifications")
+        };
+
+        // Fee Package Module
+        const packageModule = {
+            assignPackage: (memberId, packageName) => {
+                try {
+                    if (!memberId || !packageName) throw new Error("Member ID and package name are required");
+                    const id = generateId();
+                    db.add("packages", { id, memberId, packageName, assignedAt: new Date() });
+                    logger.log(`Package ${packageName} assigned to member ${memberId}`);
+                } catch (error) {
+                    logger.error(`Assign package failed: ${error.message}`);
+                    alert(`Assign package failed: ${error.message}`);
+                }
+            }
+        };
+
+        // UI Module
+        const uiModule = {
+            currentUser: authModule.currentUser,
+            showSection: (sectionId) => {
+                document.querySelectorAll("#app > div").forEach(div => div.classList.add("hidden"));
+                const section = document.getElementById(sectionId);
+                section.classList.remove("hidden");
+                section.classList.add("slide-in");
+                setTimeout(() => section.classList.remove("slide-in"), 700);
+                createParticles(section);
+            },
+            renderMembers: () => {
+                const membersList = document.getElementById("members-list");
+                const members = memberModule.getMembers();
+                membersList.innerHTML = members.map(member => `
+                    <div class="p-4 border-b hover:bg-gray-800/50 transition-colors flex justify-between items-center">
+                        <div>
+                            <span class="avatar mr-4" style="background-color: ${['#ff6b6b', '#4ecdc4', '#45b7d1'][Math.floor(Math.random() * 3)]};"></span>
+                            ${member.name} (${member.email}) - <span class="text-${member.status === 'active' ? 'green' : 'red'}-300">${member.status}</span>
+                        </div>
+                        <button onclick="showProfile('${member.id}')" class="text-blue-300 hover:text-blue-100 px-3 py-1 rounded transition duration-300">View</button>
+                    </div>
+                `).join("");
+            },
+            renderMemberBills: (memberId) => {
+                const billsList = document.getElementById("member-bills");
+                const bills = billingModule.getBills(memberId);
+                billsList.innerHTML = bills.map(bill => `
+                    <div class="p-4 border-b hover:bg-gray-800/50 transition-colors">${bill.amount} - ${bill.status} (${new Date(bill.createdAt).toLocaleDateString()})</div>
+                `).join("");
+            },
+            renderNotifications: () => {
+                const notificationsList = document.getElementById("member-notifications");
+                const notifications = notificationModule.getNotifications();
+                notificationsList.innerHTML = notifications.map(notif => `
+                    <div class="p-4 border-b hover:bg-gray-800/50 transition-colors">${notif.message} (${new Date(notif.createdAt).toLocaleDateString()})</div>
+                `).join("");
+            },
+            renderCalendar: () => {
+                const calendar = document.getElementById("calendar");
+                const today = new Date();
+                calendar.innerHTML = '';
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() + i);
+                    calendar.innerHTML += `<div class="p-2 bg-gray-800/50 rounded hover:bg-gray-700/50 transition duration-300">${date.toLocaleDateString()}</div>`;
+                }
+            }
+        };
+
+        // Particle Animation
+        function createParticles(container) {
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement("div");
+                particle.className = "particle";
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.width = `${Math.random() * 20 + 5}px`;
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = `${Math.random() * 4}s`;
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 3500);
+            }
+        }
+
+        // Drag and Drop for Tasks
+        function handleDragAndDrop(elementId) {
+            const list = document.getElementById(elementId);
+            list.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                list.classList.add("drag-over");
+            });
+            list.addEventListener("dragleave", () => list.classList.remove("drag-over"));
+            list.addEventListener("drop", (e) => {
+                e.preventDefault();
+                list.classList.remove("drag-over");
+                const task = e.dataTransfer.getData("text");
+                if (task && !list.innerHTML.includes(task)) list.innerHTML += `<li class="p-3">${task}</li>`;
+            });
+        }
+        handleDragAndDrop("tasks-list");
+        handleDragAndDrop("member-tasks-list");
+
+        // Profile Modal
+        function showProfile(memberId) {
+            const member = memberModule.getMembers().find(m => m.id === memberId);
+            if (member) {
+                document.getElementById("profile-details").innerHTML = `
+                    <p class="mb-2">Name: <span class="font-medium">${member.name}</span></p>
+                    <p class="mb-2">Email: <span class="font-medium">${member.email}</span></p>
+                    <p class="mb-2">Status: <span class="font-medium">${member.status}</span></p>
+                    <select onchange="memberModule.updateMember('${member.id}', { status: this.value }); uiModule.renderMembers(); document.getElementById('profile-modal').classList.add('hidden')" class="p-2 border rounded-lg bg-white text-gray-900">
+                        <option value="active" ${member.status === 'active' ? 'selected' : ''}>Active</option>
+                        <option value="inactive" ${member.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                    </select>
+                `;
+                document.getElementById("profile-modal").classList.remove("hidden");
+            }
+        }
+
+        // Event Listeners
+        document.getElementById("role-switch").addEventListener("change", (e) => {
+            if (authModule.setRole(e.target.value)) {
+                uiModule.showSection(authModule.currentUser.role === "admin" ? "admin-dashboard" : "member-dashboard");
+            }
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            authModule.logout();
+            uiModule.showSection("admin-dashboard");
+        });
+
+        document.getElementById("member-logout-btn").addEventListener("click", () => {
+            authModule.logout();
+            uiModule.showSection("admin-dashboard");
+        });
+
+        document.getElementById("add-member-btn").addEventListener("click", () => {
+            const name = document.getElementById("member-name").value.trim();
+            const email = document.getElementById("member-email").value.trim();
+            memberModule.addMember(name, email);
+            uiModule.renderMembers();
+        });
+
+        document.getElementById("create-bill-btn").addEventListener("click", () => {
+            const memberId = document.getElementById("bill-member-id").value.trim();
+            const amount = parseFloat(document.getElementById("bill-amount").value);
+            billingModule.createBill(memberId, amount);
+        });
+
+        document.getElementById("assign-package-btn").addEventListener("click", () => {
+            const memberId = document.getElementById("package-member-id").value.trim();
+            const packageName = document.getElementById("package-name").value.trim();
+            packageModule.assignPackage(memberId, packageName);
+        });
+
+        document.getElementById("send-notification-btn").addEventListener("click", () => {
+            const message = document.getElementById("notification-message").value.trim();
+            notificationModule.sendNotification(message);
+            uiModule.renderNotifications();
+        });
+
+        document.getElementById("add-progress-btn").addEventListener("click", () => {
+            const note = document.getElementById("progress-note").value.trim();
+            if (note) {
+                db.add("progress", { id: generateId(), note });
+                uiModule.renderProgress();
+            }
+        });
+
+        document.getElementById("update-challenge-btn").addEventListener("click", () => {
+            const progress = document.getElementById("challenge-progress").value.trim();
+            if (progress) {
+                document.getElementById("challenge-goal").textContent = `Progress: ${progress}/150 push-ups`;
+            }
+        });
+
+        document.getElementById("add-calendar-event-btn").addEventListener("click", () => {
+            document.getElementById("calendar-modal").classList.remove("hidden");
+        });
+
+        document.getElementById("save-event-btn").addEventListener("click", () => {
+            const date = document.getElementById("event-date").value;
+            const description = document.getElementById("event-description").value.trim();
+            if (date && description) {
+                db.add("calendar", { id: generateId(), date, description });
+                uiModule.renderCalendar();
+                document.getElementById("calendar-modal").classList.add("hidden");
+            }
+        });
+
+        document.getElementById("close-calendar-btn").addEventListener("click", () => {
+            document.getElementById("calendar-modal").classList.add("hidden");
+        });
+
+        document.getElementById("close-profile-btn").addEventListener("click", () => {
+            document.getElementById("profile-modal").classList.add("hidden");
+        });
+
+        document.getElementById("start-btn").addEventListener("click", () => {
+            uiModule.showSection(authModule.currentUser.role === "admin" ? "admin-dashboard" : "member-dashboard");
+        });
+
+        // Initialize
+        uiModule.showSection("admin-dashboard");
+        uiModule.renderCalendar();
+        document.getElementById("tasks-list").innerHTML = "<li draggable='true' ondragstart='event.dataTransfer.setData(\"text\", event.target.textContent)'>Inspect equipment</li><li draggable='true' ondragstart='event.dataTransfer.setData(\"text\", event.target.textContent)'>Plan schedule</li>";
+        document.getElementById("member-tasks-list").innerHTML = "<li draggable='true' ondragstart='event.dataTransfer.setData(\"text\", event.target.textContent)'>Complete workout</li><li draggable='true' ondragstart='event.dataTransfer.setData(\"text\", event.target.textContent)'>Log progress</li>";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
+
+
+    
